@@ -1,17 +1,21 @@
 package com.example.mystock
 
+import android.Manifest
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Color
 import android.os.Build
+import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 
 class NotificationHelper(val context: Context) {
     private val CHANNEL_ID = "low_stock_alerts"
-    private val NOTIFICATION_ID = 101
 
     init {
         createNotificationChannel()
@@ -21,9 +25,17 @@ class NotificationHelper(val context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val name = "Stock Alerts"
             val descriptionText = "Notifications for low inventory stock"
-            val importance = NotificationManager.IMPORTANCE_DEFAULT
+            val importance = NotificationManager.IMPORTANCE_HIGH
             val channel = NotificationChannel(CHANNEL_ID, name, importance).apply {
                 description = descriptionText
+                enableLights(true)
+                lightColor = Color.RED
+                enableVibration(true)
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                // Sets whether notification should bypass Do Not Disturb (optional but high priority)
+                setBypassDnd(true)
+                // Sets whether notification should be shown as a heads-up notification
+                setShowBadge(true)
             }
             val notificationManager: NotificationManager =
                 context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -31,23 +43,32 @@ class NotificationHelper(val context: Context) {
         }
     }
 
-    fun showLowStockNotification(productName: String, currentQty: Int) {
-        val intent = Intent(context, LoginActivity::class.java).apply {
+    fun showLowStockNotification(productName: String, currentQty: Int, productId: Int) {
+        // Redirect to Login/Splash first, which then goes to Dashboard
+        val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         }
-        val pendingIntent: PendingIntent = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)
+        val pendingIntent: PendingIntent = PendingIntent.getActivity(
+            context, productId, intent, 
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
 
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.stat_notify_error)
+            .setSmallIcon(R.drawable.logo_mystock) // Use your actual app logo
             .setContentTitle("Low Stock Alert!")
             .setContentText("$productName is running low ($currentQty items left)")
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setDefaults(NotificationCompat.DEFAULT_ALL)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(pendingIntent)
+            .setFullScreenIntent(pendingIntent, true) // High priority wakeup
             .setAutoCancel(true)
 
         with(NotificationManagerCompat.from(context)) {
-            // In real app, check for POST_NOTIFICATIONS permission for Android 13+
-            notify(NOTIFICATION_ID, builder.build())
+            if (ActivityCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
+                notify(productId, builder.build())
+            }
         }
     }
 }

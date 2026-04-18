@@ -10,12 +10,15 @@ import android.widget.ImageView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 
 class ChangePasswordFragment : Fragment() {
 
     private lateinit var db: AppDatabase
     private lateinit var sessionManager: SessionManager
+    private val auth = FirebaseAuth.getInstance()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -42,21 +45,34 @@ class ChangePasswordFragment : Fragment() {
             val confirmNewPassword = etConfirmNewPassword.text.toString().trim()
 
             if (oldPassword.isNotEmpty() && newPassword.isNotEmpty() && confirmNewPassword.isNotEmpty()) {
+                if (newPassword.length < 6) {
+                    Toast.makeText(context, "New password must be at least 6 characters", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+                
                 if (newPassword == confirmNewPassword) {
-                    val userId = sessionManager.getUserId()
                     lifecycleScope.launch {
-                        val user = db.userDao().getUserById(userId)
-                        if (user != null) {
-                            if (user.password == oldPassword) {
-                                val updatedUser = user.copy(password = newPassword)
-                                db.userDao().updateUser(updatedUser)
-                                Toast.makeText(context, "Password Changed Successfully", Toast.LENGTH_SHORT).show()
+                        try {
+                            // 1. Update Password in Firebase Auth (Global)
+                            val user = auth.currentUser
+                            if (user != null) {
+                                user.updatePassword(newPassword).await()
+                                
+                                // 2. Update Password in Local Database
+                                val localUserId = sessionManager.getUserId()
+                                val localUser = db.userDao().getUserById(localUserId)
+                                if (localUser != null) {
+                                    val updatedUser = localUser.copy(password = newPassword)
+                                    db.userDao().updateUser(updatedUser)
+                                }
+
+                                Toast.makeText(context, "Password Updated Successfully", Toast.LENGTH_SHORT).show()
                                 parentFragmentManager.popBackStack()
                             } else {
-                                Toast.makeText(context, "Incorrect current password", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "Session expired. Please log in again.", Toast.LENGTH_LONG).show()
                             }
-                        } else {
-                            Toast.makeText(context, "User session error", Toast.LENGTH_SHORT).show()
+                        } catch (e: Exception) {
+                            Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_LONG).show()
                         }
                     }
                 } else {

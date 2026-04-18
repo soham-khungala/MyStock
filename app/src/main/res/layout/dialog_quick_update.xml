@@ -103,30 +103,30 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="New Total Value (Optional)"
+            android:text="Unit Price (Optional)"
             android:textColor="@color/textPrimary"
             android:textSize="16sp"
             android:textStyle="bold"
             android:layout_marginTop="24dp"/>
 
         <EditText
-            android:id="@+id/etQuickTotalPrice"
+            android:id="@+id/etQuickUnitPrice"
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:layout_marginTop="12dp"
             android:background="@drawable/edit_text_bg_light"
-            android:hint="Enter total cost for this batch"
+            android:hint="Enter price per single item"
             android:inputType="numberDecimal"
             android:paddingHorizontal="16dp"
             android:textColor="@color/textPrimary"
             android:textColorHint="@color/textMuted" />
 
         <TextView
-            android:id="@+id/tvCalculatedUnitPrice"
+            android:id="@+id/tvCalculatedTotalPrice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Predicted Unit Price: ₹0.00"
+            android:text="Predicted Total Value: ₹0.00"
             android:textColor="@color/secondaryColor"
             android:textSize="14sp"
             android:textStyle="italic" />

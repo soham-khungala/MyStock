@@ -19,22 +19,29 @@ class HomeFragment : Fragment() {
 
         val bottomNav = view.findViewById<BottomNavigationView>(R.id.bottomNav)
 
+        // Set default fragment
+        if (savedInstanceState == null) {
+            loadFragment(DashboardFragment())
+        }
+
         bottomNav.setOnItemSelectedListener { item ->
-
             when (item.itemId) {
-
-                R.id.nav_home -> true
-
-                R.id.nav_profile -> {
-                    loadFragment(ProfileFragment())
+                R.id.nav_home -> {
+                    loadFragment(DashboardFragment())
                     true
                 }
-
+                R.id.nav_inventory -> {
+                    loadFragment(InventoryFragment())
+                    true
+                }
+                R.id.nav_analytics -> {
+                    loadFragment(AnalyticsFragment())
+                    true
+                }
                 R.id.nav_settings -> {
                     loadFragment(SettingsFragment())
                     true
                 }
-
                 else -> false
             }
         }
@@ -43,10 +50,8 @@ class HomeFragment : Fragment() {
     }
 
     private fun loadFragment(fragment: Fragment) {
-
         childFragmentManager.beginTransaction()
             .replace(R.id.homeContent, fragment)
             .commit()
-
     }
 }

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- Professional Dark Theme Palette -->
+    <color name="primaryColor">#6366F1</color> <!-- Electric Indigo -->
+    <color name="primaryVariant">#4F46E5</color>
+    <color name="secondaryColor">#3B82F6</color>
+    <color name="accentColor">#F59E0B</color>
+    
+    <color name="successColor">#22C55E</color>
+    <color name="warningColor">#F59E0B</color>
+    <color name="errorColor">#EF4444</color>
+    
+    <!-- Backgrounds & Surfaces -->
+    <color name="backgroundColor">#09090B</color> <!-- Deep Midnight Zinc -->
+    <color name="cardBackground">#18181B</color>
+    <color name="surfaceColor">#18181B</color>
+    <color name="dividerColor">#33FFFFFF</color>
+    
+    <!-- Text Hierarchy -->
+    <color name="textPrimary">#F8FAFC</color> <!-- Off-White -->
+    <color name="textSecondary">#94A3B8</color> <!-- Muted Gray -->
+    <color name="textMuted">#64748B</color>
+    
+    <!-- Transparencies -->
+    <color name="glassWhite">#1AFFFFFF</color>
+    <color name="glassWhiteHeavy">#33FFFFFF</color>
+</resources>
